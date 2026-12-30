@@ -71,6 +71,5 @@ class LinearWriter:
             f"<!-- {data.get('issue')} comment {data.get('comment_id')} by {data.get('author')}, "
             f"created {data.get('created_at')}, {event.kind} -->\n\n"
         )
-        path.parent.mkdir(parents=True, exist_ok=True)
         atomic_write_text(path, header + body + ("\n" if not body.endswith("\n") else ""))
         return path

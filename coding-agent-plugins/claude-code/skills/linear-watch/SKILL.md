@@ -122,7 +122,7 @@ Reactions to comments are not reported.
 - **`issue_entered`, `issue_left`**: a queue changed; act as the caller's purpose says.
 - **`issue_entered` with `reason: assigned` and `actor_is_me: false`**: someone gave the user an issue; tell the user who and what. With `actor_is_me: true` the user took it themselves, which needs no news.
 - **`issue_entered` into a triage**: a new item to triage; read it once with `linear mcp get-issue --id <issue>` before saying what it is about.
-- **`watch_degraded`**: `auth`, tell the user the key was refused; `rate_limited`, nothing to do, the daemon waits; `not_found`, check the ID; `error`, nothing to do unless it repeats.
+- **`watch_degraded`**: `auth`, tell the user the key was refused; `rate_limited`, nothing to do, the daemon waits; `not_found`, check the ID; `dir_gone`, the session's scratchpad was deleted and the watch goes on: use the event's `dir` and `changelog` from now on, the files written before are gone; `error`, nothing to do unless it repeats.
 - **`watch_ended`**: the reason says why: `completed`, `canceled`, `archived`, `not_found`, `too_large`, `until`, `timeout`, `idle`, `session_gone`, or a signal.
 
 ## Stopping
@@ -131,7 +131,7 @@ Stop a watcher by stopping its background task. To change a filter, stop it and 
 
 ## The files
 
-Each resource has one dir under the session scratchpad, `linear-watch/<workspace>/issues/<ID>`, `…/teams/<KEY>`, `…/teams/<KEY>/cycles/<N|active>`, `…/views/<slugId>` or `…/filters/<filter>` (`assignee-me`, `team-ABC-status-triage`), with a `README.txt`:
+Each resource has one dir under the session scratchpad, or under a temp dir of the session when it has no scratchpad: `linear-watch/<workspace>/issues/<ID>`, `…/teams/<KEY>`, `…/teams/<KEY>/cycles/<N|active>`, `…/views/<slugId>` or `…/filters/<filter>` (`assignee-me`, `team-ABC-status-triage`), with a `README.txt`:
 
 - `events.jsonl`: every event; `state.json`: the newest snapshot; `baseline.json`: what the watcher resumes from.
 - `comments/`: one Markdown file per reported comment.
