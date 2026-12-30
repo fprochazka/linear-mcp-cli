@@ -106,7 +106,7 @@ linear watch daemon status|stop|logs
 - All watches on the machine share one daemon, which polls every watched issue, team, cycle, view and filter of one Linear user in one GraphQL request per tick (30 s for issues, 60 s for issues watches), paced on the rate limits Linear reports. `--no-daemon` polls inside the watcher instead.
 - The key is found as `linear mcp` finds it: the `Authorization` header in `~/.config/linear-mcp/config.yaml` (or `--config PATH`) wins over `LINEAR_API_KEY`. The daemon gets it over a private socket.
 - To watch several issues, start one watch per issue; the daemon polls them together.
-- Files: `<base>/<workspace>/issues/<ID>`, `.../teams/<KEY>[/cycles/<N|active>]`, `.../views/<slugId>`, `.../filters/<filter>` (such as `assignee-me` or `team-ABC-status-triage`), each with `events.jsonl`, `state.json`, `baseline.json` and `comments/`. The base is the Claude Code session's scratchpad, else a temp dir, or `--base-dir`.
+- Files: `<base>/<workspace>/issues/<ID>`, `.../teams/<KEY>[/cycles/<N|active>]`, `.../views/<slugId>`, `.../filters/<filter>` (such as `assignee-me` or `team-ABC-status-triage`), each with `events.jsonl`, `state.json`, `baseline.json` and `comments/`. The base is `linear-watch/` in the scratchpad the Claude Code session uses, a temp dir of the session's own when it has no scratchpad, a temp dir of your user outside Claude Code, or `--base-dir`. `linear watch` never creates a scratchpad. When the scratchpad is deleted during a watch, the watch goes on in a new temp dir, which a `watch_degraded` event with the reason `dir_gone` names; the files written before are gone.
 
 Built on [cli-watch-kit](https://github.com/fprochazka/cli-watch-kit).
 
@@ -120,6 +120,7 @@ If the events are still held, avoid setting `"crossSessionInbound": "accept"` in
 
 ## Changes from the previous version
 
+- `linear watch` writes into the scratchpad the Claude Code session really uses, and never creates one: a scratchpad created by a tool could move the session there at its next resume, away from its files. A session without a scratchpad gets a temp dir of its own, and a watch whose scratchpad is deleted goes on in a new dir (`watch_degraded`, reason `dir_gone`).
 - `linear watch issues` takes `--assignee me` and `--status <name>`, and `--team` can be repeated, to follow the issues newly assigned to you and the issues entering a team's triage. Watches started by an older version run on their own daemon until it exits.
 - `linear watch` is new: it follows issues, teams, cycles and views and reports their changes as events, with a `linear-watch` skill for Claude Code.
 - The command is now `linear mcp <tool>`. `linear-mcp <tool>` still works and is the same command; the config file, the cache and the `LINEAR_MCP_` variables keep their names.
